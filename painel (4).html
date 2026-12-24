@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="google" content="notranslate">
+<title>Painel da pizzaria (equipe)</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--verde:#12432f;--verde2:#1d6246;--tomate:#d32f1e;--mostarda:#ffc53d;--tinta:#1c211e;--cinza:#5f6963;--linha:#e2e7e3;--fundo:#f4f6f4}
+*{box-sizing:border-box}
+body{margin:0;font:400 16px/1.45 Figtree,system-ui,sans-serif;color:var(--tinta);background:var(--fundo)}
+h1,h2{font-family:"Bricolage Grotesque",sans-serif;margin:0;line-height:1.15}
+h2{font-size:1.25rem;margin:28px 0 12px}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mostarda);outline-offset:2px}
+header{background:var(--verde);color:#fff}
+header div,main{max-width:1080px;margin:0 auto;padding:0 16px}
+header div{display:flex;align-items:center;min-height:64px;gap:12px}
+header h1{font-size:1.2rem;margin-right:auto}
+.bt{border:0;border-radius:11px;background:var(--tomate);color:#fff;font-weight:700;min-height:46px;padding:8px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.bt.verde{background:var(--verde2)}.bt.zap{background:#0f7a43}
+.bt.leve{background:#fff;color:var(--tinta);border:1.5px solid #c9d1cc}
+.bt:disabled{opacity:.4;cursor:default}
+.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.barra{justify-content:space-between;padding-top:18px}
+.grade{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));align-items:start}
+.ped{background:#fff;border:1px solid var(--linha);border-radius:16px;padding:16px}
+.ped.novo{border:2px solid var(--mostarda)}
+.ped .cab{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.tag{background:#e9f2ed;color:var(--verde);font-weight:700;font-size:.86rem;border-radius:7px;padding:2px 9px;white-space:nowrap}
+.novo .tag{background:var(--mostarda);color:var(--tinta)}
+.sub{color:var(--cinza);font-size:.93rem}
+ul{list-style:none;padding:0;margin:12px 0;border-block:1px solid var(--linha)}
+li{padding:9px 0;display:flex;justify-content:space-between;gap:10px}li+li{border-top:1px solid var(--linha)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dados{display:grid;gap:4px;margin-bottom:14px}
+.cod{font-weight:700;letter-spacing:.1em}
+.erro{color:#b3200f;font-weight:600}
+[hidden]{display:none!important}
+input,select{border:1.5px solid #c9d1cc;border-radius:11px;padding:10px 12px;min-height:46px;background:#fff}
+#login{max-width:380px;margin:48px auto;background:#fff;border:1px solid var(--linha);border-radius:18px;padding:22px;display:grid;gap:12px}
+summary{cursor:pointer;font-weight:700;padding:26px 0 12px}
+dialog{border:0;padding:0;width:min(100%,760px);height:100dvh;max-height:100dvh;max-width:100%;margin:0 auto;background:#fff}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#0b1f16b0}
+iframe{border:0;flex:1;width:100%}
+dialog .bt{margin:10px 14px;align-self:flex-start}
+</style>
+</head>
+<body translate="no">
+<header><div><h1>Painel da pizzaria</h1><button class="bt leve" id="sair" hidden>Sair</button></div></header>
+<main>
+  <form id="login" hidden><h2 style="margin:0">Entrar</h2>
+    <input id="email" type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="username">
+    <input id="senha" type="password" placeholder="Senha" aria-label="Senha" autocomplete="current-password">
+    <button class="bt">Entrar</button><div id="loginErro" class="erro" role="alert"></div></form>
+  <div id="painel" hidden>
+    <div class="linha barra">
+      <button class="bt" id="novo">+ Pedido no balcão</button>
+      <label class="linha">Loja <select id="modo"><option value="auto">Seguir o horário</option><option value="aberta">Sempre aberta</option><option value="fechada">Fechada agora</option></select></label>
+    </div>
+    <p id="erro" class="erro" role="alert"></p>
+    <h2 id="tNovos">Aguardando aceite</h2><div class="grade" id="novos"></div>
+    <h2 id="tAnd">Em andamento</h2><div class="grade" id="and"></div>
+    <details><summary id="tFim">Finalizados e recusados</summary><div class="grade" id="fim"></div></details>
+  </div>
+</main>
+<dialog id="balcao" aria-label="Pedido no balcão"><button class="bt leve" id="fechaB">← Voltar aos pedidos</button><iframe id="quadro" title="Novo pedido"></iframe></dialog>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+// Só a chave PÚBLICA. Quem protege os dados são as regras do banco.
+const sb = createClient("https://mspzbzybdtbtzimvusho.supabase.co", "sb_publishable_EsdstgG_MA_xcUExJCBFlA_4-0c4sIm");
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reais = v => "R$ " + Number(v || 0).toFixed(2).replace(".", ",");
+const PAG = { pix: "Pix", cartao: "Cartão", dinheiro: "Dinheiro" };
+const etapas = p => ["Confirmado", "Em preparo", "No forno", p.tipo === "entrega" ? "Saiu para entrega" : "Pronto para retirada", p.tipo === "entrega" ? "Entregue" : "Retirado"];
+const pagto = p => p.pago ? "Pago" : p.pagamento === "pix" ? "Aguardando pagamento" : p.tipo === "entrega" ? "Pagar na entrega" : "Pagar na retirada";
+
+function mensagem(p) {
+  const ent = p.tipo === "entrega", ola = `Olá, ${p.cliente}! Seu pedido nº ${p.numero}`;
+  const dados = `\n\nItens: ${p.pizza}\n${+p.taxa ? `Taxa de entrega: ${reais(p.taxa)}\n` : ""}Valor do pedido: ${reais(p.total)}\nForma de pagamento: ${PAG[p.pagamento] || p.pagamento}\nStatus do pagamento: ${pagto(p)}`;
+  const cod = p.codigo ? `\n\nSeu código é ${p.codigo}. Fale este código ${ent ? "ao entregador" : "no balcão"} para receber o pedido.` : "";
+  if (p.status === "recusado") return `${ola} não pôde ser aceito pela loja desta vez. Pedimos desculpas.`;
+  if (p.status === "aguardando") return `${ola} foi recebido pela loja e logo será confirmado.${dados}`;
+  if (p.etapa <= 2) return `${ola} está sendo preparado pela loja. ${ent ? "Logo sairá para entrega." : "Avisaremos quando estiver pronto."}${dados}`;
+  if (p.etapa === 3) return ent ? `${ola} saiu para entrega!${p.minutos ? ` Tempo estimado do pedido: ${p.minutos} minutos.` : ""}${cod}` : `${ola} está pronto para retirada!${cod}`;
+  return `${ola} foi ${ent ? "entregue" : "retirado"}. Obrigado pela preferência e bom apetite!`;
+}
+function zap(p) {
+  let t = String(p.telefone || "").replace(/\D/g, "").replace(/^0+/, "");
+  if (t.length === 10 || t.length === 11) t = "55" + t;
+  if (t.length < 12) return "";
+  const rot = p.status === "aceito" && p.etapa === 3 ? (p.tipo === "entrega" ? "Avisar que saiu para entrega" : "Avisar que está pronto") : "Avisar no WhatsApp";
+  return `<a class="bt zap" target="_blank" rel="noopener" href="https://wa.me/${t}?text=${encodeURIComponent(mensagem(p))}">${rot}</a>`;
+}
+function card(p) {
+  const et = etapas(p), novo = p.status === "aguardando", b = (a, t, c = "") => `<button class="bt ${c}" data-a="${a}" data-n="${esc(p.numero)}">${t}</button>`;
+  const itens = Array.isArray(p.itens) && p.itens.length ? p.itens : [{ nome: p.pizza, qtd: 1, preco: p.total }];
+  return `<article class="ped ${novo ? "novo" : ""}"><div class="cab"><div><strong>Nº ${esc(p.numero)} · ${esc(p.cliente)}</strong><div class="sub">${new Date(p.created_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}${/\d/.test(p.telefone || "") ? " · " + esc(p.telefone) : ""}</div></div>
+    <span class="tag">${novo ? "Novo" : p.status === "recusado" ? "Recusado" : et[p.etapa]}</span></div>
+    <ul>${itens.map(i => `<li><span><strong>${esc(i.qtd)}x ${esc(i.nome)}</strong>${i.detalhes ? `<br><span class="sub">${esc(i.detalhes)}</span>` : ""}</span><span class="num">${reais(i.preco * i.qtd)}</span></li>`).join("")}</ul>
+    <div class="dados"><span>${p.tipo === "entrega" ? `<strong>Entrega:</strong> ${esc(p.endereco)}` : "<strong>Retirada na loja</strong>"}</span>
+    ${+p.taxa ? `<span>Taxa de entrega: ${reais(p.taxa)}</span>` : ""}<span><strong class="num">Total: ${reais(p.total)}</strong> · ${esc(PAG[p.pagamento] || p.pagamento)}${p.troco_para ? `, troco para ${reais(p.troco_para)} (levar ${reais(p.troco_para - p.total)})` : ""} · ${pagto(p)}</span>
+    ${p.codigo ? `<span>Código do cliente: <span class="cod">${esc(p.codigo)}</span></span>` : ""}</div>
+    <div class="linha">${novo ? b("aceitar", "Aceitar pedido", "verde") + b("recusar", "Recusar", "leve") : p.status === "aceito" ? (p.etapa < 4 ? b("mais", "Avançar: " + et[p.etapa + 1].toLowerCase(), "verde") : "") + (p.etapa > 0 ? b("menos", "Voltar etapa", "leve") : "") + b(p.pago ? "naopago" : "pago", p.pago ? "Desfazer pago" : "Marcar como pago", "leve") : ""}${zap(p)}</div></article>`;
+}
+
+let lista = [], ultimo = "";
+async function carregar() {
+  const { data, error } = await sb.from("pedidos").select("*").order("numero", { ascending: false }).limit(200);
+  $("erro").textContent = error ? "Não foi possível carregar os pedidos: " + error.message : "";
+  if (error) return;
+  const j = JSON.stringify(data); if (j === ultimo) return; ultimo = j; lista = data;
+  const por = (id, l, vazio) => $(id).innerHTML = l.length ? l.map(card).join("") : `<p class="sub">${vazio}</p>`;
+  const n = lista.filter(p => p.status === "aguardando").reverse(), a = lista.filter(p => p.status === "aceito" && p.etapa < 4).reverse(), f = lista.filter(p => p.status === "recusado" || (p.status === "aceito" && p.etapa >= 4)).slice(0, 30);
+  por("novos", n, "Nenhum pedido novo."); por("and", a, "Nenhum pedido em andamento."); por("fim", f, "Nada por aqui ainda.");
+  $("tNovos").textContent = `Aguardando aceite (${n.length})`; $("tAnd").textContent = `Em andamento (${a.length})`;
+  document.title = (n.length ? `(${n.length}) ` : "") + "Painel da pizzaria";
+}
+document.querySelector("main").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const p = lista.find(x => String(x.numero) === b.dataset.n); if (!p) return;
+  const m = { aceitar: { status: "aceito", etapa: 0 }, recusar: { status: "recusado" }, mais: { etapa: Math.min(4, p.etapa + 1) }, menos: { etapa: Math.max(0, p.etapa - 1) }, pago: { pago: true }, naopago: { pago: false } }[b.dataset.a];
+  if (b.dataset.a === "recusar" && b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Toque de novo para recusar"; return; }
+  b.disabled = true;
+  const { error } = await sb.from("pedidos").update(m).eq("numero", p.numero);
+  if (error) { $("erro").textContent = "Não deu para salvar: " + error.message; b.disabled = false; return; }
+  carregar();
+});
+
+// Pedido no balcão: abre as mesmas telas do cliente aqui dentro
+window.tokenEquipe = async () => (await sb.auth.getSession()).data.session?.access_token;
+window.fechaBalcao = () => { $("balcao").close(); carregar(); };
+$("novo").onclick = () => { $("quadro").src = "index.html?balcao=1"; $("balcao").showModal(); };
+$("fechaB").onclick = window.fechaBalcao;
+
+$("modo").onchange = async () => { const { error } = await sb.from("loja").update({ modo: $("modo").value }).eq("id", 1); if (error) $("erro").textContent = "Não deu para mudar a loja: " + error.message; };
+async function mostrar(logado) {
+  $("login").hidden = logado; $("painel").hidden = $("sair").hidden = !logado; if (!logado) return;
+  carregar(); const { data } = await sb.from("loja").select("modo").eq("id", 1).maybeSingle(); if (data) $("modo").value = data.modo;
+}
+$("login").onsubmit = async e => { e.preventDefault(); $("loginErro").textContent = "";
+  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("senha").value });
+  if (error) { $("loginErro").textContent = "E-mail ou senha inválidos."; return; } $("senha").value = ""; mostrar(true); };
+$("sair").onclick = async () => { await sb.auth.signOut(); ultimo = ""; for (const i of ["novos", "and", "fim"]) $(i).innerHTML = ""; mostrar(false); };
+setInterval(() => { if (!$("painel").hidden && !document.hidden) carregar(); }, 10000);
+mostrar(!!(await sb.auth.getSession()).data.session);
+</script>
+</body>
+</html>
