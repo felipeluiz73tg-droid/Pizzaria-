@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="google" content="notranslate">
+<link rel="manifest" href="/app-painel.json">
+<link rel="icon" type="image/png" href="/app-painel.png">
+<link rel="apple-touch-icon" href="/app-painel.png">
+<meta name="theme-color" content="#12432f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Painel">
+<title>Painel da pizzaria (equipe)</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--verde:#12432f;--verde2:#1d6246;--tomate:#d32f1e;--mostarda:#ffc53d;--tinta:#1c211e;--cinza:#5f6963;--linha:#e2e7e3;--fundo:#f4f6f4}
+*{box-sizing:border-box}
+body{margin:0;font:400 16px/1.45 Figtree,system-ui,sans-serif;color:var(--tinta);background:var(--fundo)}
+h1,h2{font-family:"Bricolage Grotesque",sans-serif;margin:0;line-height:1.15}
+h2{font-size:1.25rem;margin:28px 0 12px}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mostarda);outline-offset:2px}
+header{background:var(--verde);color:#fff}
+header div,main{max-width:1312px;margin:0 auto;padding:0 16px}
+header div{display:flex;align-items:center;min-height:64px;gap:12px}
+header h1{font-size:1.2rem;margin-right:auto}
+.bt{border:0;border-radius:11px;background:var(--tomate);color:#fff;font-weight:700;min-height:46px;padding:8px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.bt.verde{background:var(--verde2)}.bt.zap{background:#0f7a43}
+.bt.leve{background:#fff;color:var(--tinta);border:1.5px solid #c9d1cc}
+.bt:disabled{opacity:.4;cursor:default}
+.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.barra{justify-content:space-between;padding-top:18px}
+.grade{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));align-items:start}
+.ped{background:#fff;border:1px solid var(--linha);border-radius:16px;padding:16px}
+.ped.novo{border:2px solid var(--mostarda)}
+.ped .cab{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.tag{background:#e9f2ed;color:var(--verde);font-weight:700;font-size:.86rem;border-radius:7px;padding:2px 9px;white-space:nowrap}
+.novo .tag{background:var(--mostarda);color:var(--tinta)}
+.sub{color:var(--cinza);font-size:.93rem}
+ul{list-style:none;padding:0;margin:12px 0;border-block:1px solid var(--linha)}
+li{padding:9px 0;display:flex;justify-content:space-between;gap:10px}li+li{border-top:1px solid var(--linha)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dados{display:grid;gap:4px;margin-bottom:14px}
+.cod{font-weight:700;letter-spacing:.1em}
+.erro{color:#b3200f;font-weight:600}
+[hidden]{display:none!important}
+input,select{border:1.5px solid #c9d1cc;border-radius:11px;padding:10px 12px;min-height:46px;background:#fff}
+#login{max-width:380px;margin:48px auto;background:#fff;border:1px solid var(--linha);border-radius:18px;padding:22px;display:grid;gap:12px}
+.abas{display:flex;gap:4px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--linha);max-width:none!important;padding:0 max(16px,calc(50vw - 640px))!important}
+.abas button{flex:none;background:none;border:0;border-bottom:3px solid transparent;font-weight:700;color:var(--cinza);padding:14px 12px;cursor:pointer;min-height:50px}.abas [aria-selected=true]{color:var(--verde);border-color:var(--tomate)}
+.cols{display:grid;gap:22px}.col h2{margin:0 0 10px;display:flex;justify-content:space-between}.col{display:grid;gap:12px;align-content:start}
+@media(max-width:899px){.col.vazia{display:none}}
+@media(min-width:900px){.cols{grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);overflow-x:auto;padding-bottom:16px;gap:14px}.col{background:#e9ede9;border-radius:18px;padding:12px;min-height:200px}}
+.passos{display:flex;gap:4px;margin-top:12px}.passos i{height:6px;flex:1;border-radius:3px;background:#dbe2dd}.passos .f{background:var(--verde2)}
+.avisoc{background:#fff3cf;border-radius:12px;padding:12px 14px;margin-top:16px;font-weight:600}
+.bloco{background:#fff;border:1px solid var(--linha);border-radius:16px;padding:18px;margin-top:16px}.bloco h2{margin:0 0 12px}
+.duas{display:grid;gap:0 16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
+.lin{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--linha)}.lin:last-child{border:0}.lin.t{font-weight:700;font-size:1.12rem}
+.form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.form label{display:grid;gap:4px;font-weight:600;flex:1 1 130px;min-width:0}.form input,.form select{width:100%}
+.rolar{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--linha);white-space:nowrap}th{font-size:.9rem;color:var(--cinza)}td input{width:96px}
+@media print{body *{visibility:hidden}#folha,#folha *{visibility:visible}#folha{position:absolute;inset:0 auto auto 0;width:100%}#folha button{display:none}#folha .bloco{border:0;padding:0}}
+summary{cursor:pointer;font-weight:700;padding:26px 0 12px}
+dialog{border:0;padding:0;width:min(100%,760px);height:100dvh;max-height:100dvh;max-width:100%;margin:0 auto;background:#fff}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#0b1f16b0}
+iframe{border:0;flex:1;width:100%}
+dialog .bt{margin:10px 14px;align-self:flex-start}
+</style>
+</head>
+<body translate="no">
+<header><div><h1>Painel da pizzaria</h1><button class="bt leve" id="instalar" hidden>Instalar</button><button class="bt leve" id="sair" hidden>Sair</button></div></header>
+<nav class="abas" id="abas" role="tablist" hidden><button role="tab" data-aba="pedidos" aria-selected="true">Pedidos</button><button role="tab" data-aba="caixa" aria-selected="false">Caixa</button><button role="tab" data-aba="equipe" aria-selected="false">Equipe</button><button role="tab" data-aba="ajustes" aria-selected="false">Entrega</button></nav>
+<main>
+<p id="instalarDica" hidden style="background:#fff3cf;border-radius:12px;padding:12px 14px;margin:14px 0 0"></p>
+  <form id="login" hidden><h2 style="margin:0">Entrar</h2>
+    <input id="email" type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="username">
+    <input id="senha" type="password" placeholder="Senha" aria-label="Senha" autocomplete="current-password">
+    <button class="bt">Entrar</button><div id="loginErro" class="erro" role="alert"></div></form>
+  <div id="painel" hidden>
+   <p id="erro" class="erro" role="alert"></p>
+   <section id="aba-pedidos">
+    <div class="linha barra">
+      <button class="bt" id="novo">+ Pedido no balcão</button>
+      <button class="bt leve" id="som" aria-pressed="false">Ativar som</button>
+      <label class="linha">Loja <select id="modo"><option value="auto">Seguir o horário</option><option value="aberta">Sempre aberta</option><option value="fechada">Fechada agora</option></select></label>
+    </div>
+    <p id="semCaixa" class="avisoc" hidden>O caixa está fechado. Pagamentos marcados agora não entram em nenhum caixa. Abra na aba Caixa.</p>
+    <div class="cols" id="cols" style="margin-top:20px"></div><p id="nada" class="sub" hidden>Nenhum pedido em aberto. Quando chegar um, ele aparece aqui.</p>
+    <details><summary id="tFim">Finalizados e recusados</summary><div class="grade" id="fim"></div></details>
+   </section>
+   <section id="aba-caixa" hidden></section>
+   <section id="aba-equipe" hidden></section>
+   <section id="aba-ajustes" hidden></section>
+  </div>
+</main>
+<dialog id="balcao" aria-label="Pedido no balcão"><button class="bt leve" id="fechaB">← Voltar aos pedidos</button><iframe id="quadro" title="Novo pedido"></iframe></dialog>
+
+<script>
+// Instalar como aplicativo
+(() => {
+  const b = document.getElementById("instalar"), dica = document.getElementById("instalarDica"); let pedido = null;
+  if (matchMedia("(display-mode: standalone)").matches || navigator.standalone || parent !== window) return;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); pedido = e; b.hidden = false; });
+  addEventListener("appinstalled", () => { b.hidden = dica.hidden = true; });
+  if (ios) b.hidden = false;
+  b.onclick = async () => {
+    if (pedido) { pedido.prompt(); await pedido.userChoice; pedido = null; b.hidden = true; return; }
+    dica.hidden = false; dica.textContent = "No iPhone: abra este link no Safari, toque no botão de compartilhar e escolha Adicionar à Tela de Início.";
+  };
+})();
+</script>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+// Só a chave PÚBLICA. Quem protege os dados são as regras do banco.
+const sb = createClient("https://mspzbzybdtbtzimvusho.supabase.co", "sb_publishable_EsdstgG_MA_xcUExJCBFlA_4-0c4sIm");
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reais = v => "R$ " + Number(v || 0).toFixed(2).replace(".", ",");
+const PAG = { pix: "Pix", debito: "Cartão de débito", credito: "Cartão de crédito", cartao: "Cartão", dinheiro: "Dinheiro" };
+const etapas = p => ["Confirmado", "Em preparo", "No forno", ...(p.tipo === "entrega" ? ["Pronto para entrega", "Saiu para entrega", "Entregue"] : ["Pronto para retirada", "Retirado"])];
+const fase = p => p.tipo === "entrega" ? (p.etapa >= 3 ? p.etapa + 1 : p.pronto ? 3 : p.etapa) : p.etapa;
+const irPara = (p, f) => p.tipo !== "entrega" ? { etapa: f } : f >= 4 ? { etapa: f - 1, pronto: true } : f === 3 ? { etapa: 2, pronto: true, motoboy: null, motoboy_nome: null, tentativas: 0 } : { etapa: f, pronto: false, motoboy: null, motoboy_nome: null };
+const pagto = p => p.pago ? "Pago" : p.pagamento === "pix" ? "Aguardando pagamento" : p.tipo === "entrega" ? "Pagar na entrega" : "Pagar na retirada";
+
+function mensagem(p) {
+  const ent = p.tipo === "entrega", ola = `Olá, ${p.cliente}! Seu pedido nº ${p.numero}`;
+  const dados = `\n\nItens: ${p.pizza}\n${+p.taxa ? `Taxa de entrega: ${reais(p.taxa)}\n` : ""}Valor do pedido: ${reais(p.total)}\nForma de pagamento: ${PAG[p.pagamento] || p.pagamento}\nStatus do pagamento: ${pagto(p)}`;
+  const cod = p.codigo ? `\n\nSeu código é ${p.codigo}. Fale este código ${ent ? "ao entregador" : "no balcão"} para receber o pedido.` : "";
+  if (p.status === "recusado") return `${ola} não pôde ser aceito pela loja desta vez. Pedimos desculpas.`;
+  if (p.status === "aguardando") return `${ola} foi recebido pela loja e logo será confirmado.${dados}`;
+  if (p.etapa <= 2) return `${ola} ${p.pronto ? "está pronto" : "está sendo preparado pela loja"}. ${ent ? "Logo sairá para entrega." : "Avisaremos quando estiver pronto."}${dados}`;
+  if (p.etapa === 3) return ent ? `${ola} saiu para entrega!${p.minutos ? ` Tempo estimado do pedido: ${p.minutos} minutos.` : ""}${cod}` : `${ola} está pronto para retirada!${cod}`;
+  return `${ola} foi ${ent ? "entregue" : "retirado"}. Obrigado pela preferência e bom apetite!`;
+}
+function zap(p) {
+  let t = String(p.telefone || "").replace(/\D/g, "").replace(/^0+/, "");
+  if (t.length === 10 || t.length === 11) t = "55" + t;
+  if (t.length < 12) return "";
+  const rot = p.status === "aceito" && p.etapa === 3 ? (p.tipo === "entrega" ? "Avisar que saiu para entrega" : "Avisar que está pronto") : "Avisar no WhatsApp";
+  return `<a class="bt zap" target="_blank" rel="noopener" href="https://wa.me/${t}?text=${encodeURIComponent(mensagem(p))}">${rot}</a>`;
+}
+function card(p) {
+  const et = etapas(p), f = fase(p), fim = et.length - 1, novo = p.status === "aguardando", b = (a, t, c = "") => `<button class="bt ${c}" data-a="${a}" data-n="${esc(p.numero)}">${t}</button>`;
+  const itens = Array.isArray(p.itens) && p.itens.length ? p.itens : [{ nome: p.pizza, qtd: 1, preco: p.total }];
+  return `<article class="ped ${novo ? "novo" : ""}"><div class="cab"><div><strong>Nº ${esc(p.numero)} · ${esc(p.cliente)}</strong><div class="sub">${new Date(p.created_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}${/\d/.test(p.telefone || "") ? " · " + esc(p.telefone) : ""}</div></div>
+    <span class="tag">${novo ? "Novo" : p.status === "recusado" ? "Recusado" : et[f]}</span></div>
+    ${p.status === "aceito" ? `<div class="passos" aria-hidden="true">${et.map((_, i) => `<i class="${i <= f ? "f" : ""}"></i>`).join("")}</div>` : ""}
+    <ul>${itens.map(i => `<li><span><strong>${esc(i.qtd)}x ${esc(i.nome)}</strong>${i.detalhes ? `<br><span class="sub">${esc(i.detalhes)}</span>` : ""}</span><span class="num">${reais(i.preco * i.qtd)}</span></li>`).join("")}</ul>
+    <div class="dados"><span>${p.tipo === "entrega" ? `<strong>Entrega:</strong> ${esc(p.endereco)}` : "<strong>Retirada na loja</strong>"}</span>
+    ${+p.taxa ? `<span>Taxa de entrega: ${reais(p.taxa)}</span>` : ""}<span><strong class="num">Total: ${reais(p.total)}</strong> · ${esc(PAG[p.pagamento] || p.pagamento)}${p.troco_para ? `, troco para ${reais(p.troco_para)} (levar ${reais(p.troco_para - p.total)})` : ""} · ${pagto(p)}</span>
+    ${p.motoboy_nome ? `<span>Motoboy: <strong>${esc(p.motoboy_nome)}</strong></span>` : f === 3 && p.tipo === "entrega" && p.status === "aceito" ? "<span>Esperando um motoboy aceitar</span>" : ""}
+    ${p.tipo === "entrega" && f === 4 && p.status === "aceito" ? "<span>O motoboy finaliza na porta, com o código do cliente.</span>" : ""}
+    ${p.codigo ? `<span>Código do cliente: <span class="cod">${esc(p.codigo)}</span></span>` : ""}</div>
+    <div class="linha">${novo ? b("aceitar", "Aceitar pedido", "verde") + b("recusar", "Recusar", "leve") : p.status === "aceito" ? (f < (p.tipo === "entrega" ? 3 : fim) ? b("mais", "Avançar: " + et[f + 1].toLowerCase(), "verde") : "") + (f > 0 && !(p.tipo === "entrega" && f === fim) ? b("menos", f === 4 ? "Voltar para pronto" : "Voltar etapa", "leve") : "") + b(p.pago ? "naopago" : "pago", p.pago ? "Desfazer pago" : "Marcar como pago", "leve") : ""}${zap(p)}</div></article>`;
+}
+
+// ---------- Alerta de pedido novo: toca até alguém aceitar ou recusar ----------
+let esperando = 0, audio = null, relogio = null, tela = null, som = true;
+try { som = localStorage.getItem("sc_som") !== "0"; } catch {}
+const somVivo = () => som && audio?.state === "running";
+function bipe() {
+  if (!somVivo() || !esperando) return;
+  [[880, 0], [1175, .18], [880, .36], [1175, .54]].forEach(([hz, t]) => {
+    const o = audio.createOscillator(), g = audio.createGain(), i = audio.currentTime + t;
+    o.type = "triangle"; o.frequency.value = hz; g.gain.setValueAtTime(.0001, i); g.gain.exponentialRampToValueAtTime(.7, i + .02); g.gain.exponentialRampToValueAtTime(.0001, i + .17);
+    o.connect(g).connect(audio.destination); o.start(i); o.stop(i + .18);
+  });
+  navigator.vibrate?.([200, 100, 200]);
+}
+function tocar() {
+  if (esperando && somVivo()) { if (!relogio) { bipe(); relogio = setInterval(bipe, 5000); } }
+  else { clearInterval(relogio); relogio = null; }
+}
+function pintaSom() { const v = somVivo(); $("som").textContent = v ? "Som ligado" : "Ativar som"; $("som").setAttribute("aria-pressed", v); }
+async function ligaSom() { // o navegador só libera som depois de um toque na tela
+  try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); await audio.resume(); } catch {}
+  pintaSom(); tocar();
+}
+async function telaAcesa() { try { if (!$("painel").hidden && !document.hidden && (!tela || tela.released)) tela = await navigator.wakeLock?.request("screen"); } catch {} }
+$("som").onclick = async e => { e.stopPropagation(); som = !somVivo(); try { localStorage.setItem("sc_som", som ? "1" : "0"); } catch {} await ligaSom(); };
+document.addEventListener("click", () => { if (som && !somVivo()) ligaSom(); telaAcesa(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) return; carregar(); telaAcesa(); if (som && audio) ligaSom(); });
+addEventListener("online", () => carregar());
+
+let canal = null;
+function aoVivo(liga) { // o banco avisa o painel na hora; a busca a cada 10 s fica de reserva
+  if (canal) { sb.removeChannel(canal); canal = null; }
+  if (liga) canal = sb.channel("pedidos-painel").on("postgres_changes", { event: "*", schema: "public", table: "pedidos" }, () => carregar()).subscribe();
+}
+
+let lista = [], ultimo = "";
+async function carregar() {
+  if ($("painel").hidden) return;
+  const { data, error } = await sb.from("pedidos").select("*").order("numero", { ascending: false }).limit(200);
+  $("erro").textContent = error ? "Não foi possível carregar os pedidos: " + error.message : "";
+  if (error) return;
+  const j = JSON.stringify(data); if (j === ultimo) return; ultimo = j; lista = data;
+  const por = (id, l, vazio) => $(id).innerHTML = l.length ? l.map(card).join("") : `<p class="sub">${vazio}</p>`;
+  const n = lista.filter(p => p.status === "aguardando").reverse(), a = lista.filter(p => p.status === "aceito" && p.etapa < 4).reverse(), em = i => a.filter(p => fase(p) === i), f = lista.filter(p => p.status === "recusado" || (p.status === "aceito" && p.etapa >= 4)).slice(0, 30);
+  $("cols").innerHTML = [["Novos", n], ["Confirmados", em(0)], ["Em preparo", em(1)], ["No forno", em(2)], ["Prontos", em(3)], ["Saiu para entrega", em(4)]].map(([t, l]) => `<section class="col ${l.length ? "" : "vazia"}"><h2>${t}<span>${l.length}</span></h2>${l.map(card).join("")}</section>`).join("");
+  $("nada").hidden = n.length + a.length > 0; por("fim", f, "Nada por aqui ainda.");
+  esperando = n.length; tocar();
+  document.title = (n.length ? `(${n.length}) ` : "") + "Painel da pizzaria";
+}
+document.querySelector("main").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const p = lista.find(x => String(x.numero) === b.dataset.n); if (!p) return;
+  const m = { aceitar: { status: "aceito", etapa: 0, pronto: false }, recusar: { status: "recusado" }, mais: irPara(p, fase(p) + 1), menos: irPara(p, Math.max(0, fase(p) - 1)), pago: { pago: true }, naopago: { pago: false } }[b.dataset.a];
+  if (b.dataset.a === "recusar" && b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Toque de novo para recusar"; return; }
+  b.disabled = true;
+  const { error } = await sb.from("pedidos").update(m).eq("numero", p.numero);
+  if (error) { $("erro").textContent = "Não deu para salvar: " + error.message; b.disabled = false; return; }
+  carregar();
+});
+
+// ---------- Abas ----------
+let aba = "pedidos";
+$("abas").onclick = e => { const a = e.target.closest("[data-aba]")?.dataset.aba; if (a) abre(a); };
+function abre(a) { aba = a; $("erro").textContent = ""; document.querySelectorAll("[data-aba]").forEach(b => { b.setAttribute("aria-selected", b.dataset.aba === a); $("aba-" + b.dataset.aba).hidden = b.dataset.aba !== a; }); ({ caixa: () => pintaCaixa(), equipe: pintaEquipe, ajustes: pintaAjustes })[a]?.(); }
+async function rpc(f, a) { const { data, error } = await sb.rpc(f, a); if (error) { $("erro").textContent = error.message; scrollTo(0, 0); throw error; } $("erro").textContent = ""; return data; }
+const valor = t => { t = String(t).replace(/[R$\s]/g, ""); return t === "" ? NaN : Number(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t); };
+const hora = d => new Date(d).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+const lin = (a, b, c = "") => `<div class="lin ${c}"><span>${a}</span><span class="num">${b}</span></div>`;
+
+// ---------- Caixa ----------
+async function verCaixa() { const { data, error } = await sb.rpc("resumo_caixa"); if (!error) $("semCaixa").hidden = !!data; }
+function relatorio(r) {
+  const c = r.caixa, tot = r.formas.reduce((s, x) => s + +x.total, 0), qt = r.formas.reduce((s, x) => s + +x.qtd, 0), taxas = r.tipos.reduce((s, x) => s + +x.taxa, 0), dif = c.contado - r.esperado;
+  const vazio = '<p class="sub">Nada ainda.</p>';
+  return `<div id="folha"><div class="bloco"><h2>Caixa nº ${esc(c.id)}</h2><p class="sub">Aberto em ${hora(c.aberto_em)}${c.fechado_em ? `, fechado em ${hora(c.fechado_em)}` : ""}</p>
+    ${lin("Total vendido", reais(tot), "t")}${lin("Pedidos pagos", qt)}${lin("Média por pedido", reais(qt ? tot / qt : 0))}${lin("Taxas de entrega (já no total)", reais(taxas))}</div>
+  <div class="duas"><div class="bloco"><h2>Por forma de pagamento</h2>${r.formas.map(x => lin(`${esc(PAG[x.pagamento] || x.pagamento)} (${x.qtd})`, reais(x.total))).join("") || vazio}</div>
+  <div class="bloco"><h2>Dinheiro na gaveta</h2>${lin("Troco inicial", reais(c.fundo))}${lin("Vendas em dinheiro", "+ " + reais(r.dinheiro))}${lin("Dinheiro colocado", "+ " + reais(r.reforcos))}${lin("Dinheiro retirado", "− " + reais(r.retiradas))}${lin("Deve ter na gaveta", reais(r.esperado), "t")}
+    ${c.fechado_em ? lin("Contado", reais(c.contado)) + lin("Diferença", Math.abs(dif) < .005 ? "Bateu certinho" : dif < 0 ? "Faltou " + reais(-dif) : "Sobrou " + reais(dif), "t") + (c.obs ? `<p class="sub">Observação: ${esc(c.obs)}</p>` : "") : ""}</div>
+  <div class="bloco"><h2>Entrega e balcão</h2>${r.tipos.map(x => lin(`${x.tipo === "entrega" ? "Entrega" : "Retirada na loja"} (${x.qtd})`, reais(x.total))).join("") || vazio}</div>
+  <div class="bloco"><h2>Entradas e retiradas</h2>${r.movimentos.map(m => lin(`${m.tipo === "retirada" ? "Retirada" : "Colocado"}${m.motivo ? ": " + esc(m.motivo) : ""}<br><span class="sub">${hora(m.criado)}</span>`, (m.tipo === "retirada" ? "− " : "+ ") + reais(m.valor))).join("") || vazio}</div></div>
+  <div class="bloco"><h2>Tudo que foi vendido</h2>${r.itens.map(x => lin(`${x.qtd}x ${esc(x.nome)}`, reais(x.total))).join("") || vazio}</div>
+  <div class="bloco"><h2>Pedidos pagos</h2>${r.pedidos.length ? `<div class="rolar"><table><tr><th>Nº</th><th>Cliente</th><th>Pagamento</th><th>Hora</th><th>Valor</th></tr>${r.pedidos.map(p => `<tr><td>${esc(p.numero)}</td><td>${esc(p.cliente)}</td><td>${esc(PAG[p.pagamento])}</td><td>${hora(p.pago_em)}</td><td class="num">${reais(p.total)}</td></tr>`).join("")}</table></div>` : vazio}</div></div>`;
+}
+async function pintaCaixa(id) {
+  const [r, h] = await Promise.all([rpc("resumo_caixa", id ? { p_id: id } : {}), rpc("historico_caixa")]);
+  if (!id) $("semCaixa").hidden = !!r;
+  const hist = `<div class="bloco"><h2>Caixas fechados</h2>${h.map(c => { const d = c.contado - c.esperado; return `<div class="lin"><span>Nº ${esc(c.id)}, ${hora(c.fechado_em)}<br><span class="sub">${Math.abs(d) < .005 ? "Bateu certinho" : d < 0 ? "Faltou " + reais(-d) : "Sobrou " + reais(d)}</span></span><button class="bt leve" data-ver="${c.id}">Ver</button></div>`; }).join("") || '<p class="sub">Nenhum caixa fechado ainda.</p>'}</div>`;
+  const imp = '<button class="bt leve" data-imp>Imprimir relatório</button>';
+  $("aba-caixa").innerHTML = id ? `<div class="linha" style="padding-top:18px"><button class="bt leve" data-ver="">← Voltar</button>${imp}</div>${relatorio(r)}`
+    : !r ? `<div class="bloco"><h2>Abrir caixa</h2><form class="form" id="fAbrir"><label>Troco inicial na gaveta<input id="cxFundo" inputmode="decimal" placeholder="Ex.: 100,00"></label><button class="bt">Abrir caixa</button></form></div>${hist}`
+    : `${relatorio(r)}<div class="bloco"><h2>Colocar ou retirar dinheiro</h2><form class="form" id="fMov"><label>O que fazer<select id="mvTipo"><option value="retirada">Retirar da gaveta</option><option value="reforco">Colocar na gaveta</option></select></label><label>Valor<input id="mvValor" inputmode="decimal"></label><label>Motivo<input id="mvMotivo" maxlength="120" placeholder="Ex.: gás"></label><button class="bt leve">Registrar</button></form></div>
+      <div class="bloco"><h2>Finalizar caixa</h2>${+r.a_receber.qtd ? `<p class="avisoc" style="margin:0 0 14px">Ainda tem ${r.a_receber.qtd} pedido(s) sem pagamento marcado, somando ${reais(r.a_receber.total)}. Eles não entram neste caixa.</p>` : ""}<form class="form" id="fFechar"><label>Dinheiro contado na gaveta<input id="fcValor" inputmode="decimal"></label><label>Observação (opcional)<input id="fcObs" maxlength="300"></label><button class="bt">Finalizar caixa</button></form></div><div style="margin-top:16px">${imp}</div>${hist}`;
+}
+$("aba-caixa").addEventListener("click", e => { const v = e.target.closest("[data-ver]"); if (v) { pintaCaixa(v.dataset.ver ? +v.dataset.ver : 0); scrollTo(0, 0); } if (e.target.closest("[data-imp]")) print(); });
+$("aba-caixa").addEventListener("submit", async e => {
+  e.preventDefault(); const num = i => { const v = valor($(i).value); if (!(v >= 0)) { $("erro").textContent = "Digite um valor em reais."; scrollTo(0, 0); throw 0; } return v; };
+  if (e.target.id === "fAbrir") { await rpc("abrir_caixa", { p_fundo: num("cxFundo") }); pintaCaixa(); }
+  if (e.target.id === "fMov") { await rpc("mover_caixa", { p_tipo: $("mvTipo").value, p_valor: num("mvValor"), p_motivo: $("mvMotivo").value }); pintaCaixa(); }
+  if (e.target.id === "fFechar") { const v = num("fcValor"), b = e.submitter; if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = `Confirmar com ${reais(v)}`; return; } pintaCaixa(await rpc("fechar_caixa", { p_contado: v, p_obs: $("fcObs").value })); scrollTo(0, 0); }
+});
+
+// ---------- Equipe ----------
+async function pintaEquipe() {
+  const l = await rpc("lista_equipe");
+  $("aba-equipe").innerHTML = `<div class="bloco"><h2>Quem tem acesso</h2>${l.map(p => `<div class="lin"><span><strong>${esc(p.nome || p.email)}</strong><br><span class="sub">${esc(p.email)}, ${p.papel}</span></span>${p.eu ? '<span class="sub">você</span>' : `<button class="bt leve" data-tira="${esc(p.email)}">Remover</button>`}</div>`).join("")}</div>
+  <div class="bloco"><h2>Liberar uma pessoa</h2><p class="sub" style="margin:0 0 14px">Primeiro crie o login dela no Supabase, em Authentication, Users. Depois libere aqui. O motoboy só vê as entregas; o gerente vê tudo.</p><form class="form" id="fEq"><label>Nome<input id="eqNome" required></label><label>E-mail do login<input id="eqMail" type="email" required></label><label>Função<select id="eqPapel"><option value="motoboy">Motoboy</option><option value="gerente">Gerente</option></select></label><button class="bt">Liberar</button></form><p class="sub" style="margin:14px 0 0">Endereço do motoboy: <strong>${esc(new URL("entregador.html", location.href).href)}</strong></p></div>`;
+}
+$("aba-equipe").addEventListener("submit", async e => { e.preventDefault(); await rpc("definir_equipe", { p_email: $("eqMail").value, p_nome: $("eqNome").value, p_papel: $("eqPapel").value }); pintaEquipe(); });
+$("aba-equipe").addEventListener("click", async e => { const b = e.target.closest("[data-tira]"); if (!b) return; if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Toque de novo"; return; } await rpc("definir_equipe", { p_email: b.dataset.tira, p_nome: "", p_papel: "remover" }); pintaEquipe(); });
+
+// ---------- Entrega: círculos de distância ----------
+let centro = null;
+const linhaF = f => `<tr><td><input data-c="ate_km" inputmode="decimal" value="${esc(f.ate_km)}" aria-label="Até quantos km"></td><td><input data-c="taxa" inputmode="decimal" value="${esc(String(f.taxa).replace(".", ","))}" aria-label="Taxa"></td><td><input data-c="minutos" inputmode="numeric" value="${esc(f.minutos)}" aria-label="Minutos"></td><td><button type="button" class="bt leve" data-x aria-label="Remover">✕</button></td></tr>`;
+async function pintaAjustes() {
+  const [f, l] = await Promise.all([sb.from("faixas").select("*").order("ate_km"), sb.from("loja").select("*").eq("id", 1).maybeSingle()]);
+  if (f.error || l.error) { $("erro").textContent = "Não deu para carregar."; return; } centro = { lat: l.data.lat, lon: l.data.lon };
+  $("aba-ajustes").innerHTML = `<div class="bloco"><h2>Onde fica a pizzaria</h2><p class="sub" style="margin:0 0 12px">É o centro dos círculos. A distância é em linha reta.</p><form class="form" id="fCepL"><label>CEP da pizzaria<input id="cepL" inputmode="numeric" placeholder="55022-000"></label><button class="bt leve">Achar no mapa</button></form><p id="ondeL" style="margin:12px 0 0"></p></div>
+  <div class="bloco"><h2>Taxa por distância</h2><form id="fFaixas"><div class="rolar"><table><thead><tr><th>Até (km)</th><th>Taxa (R$)</th><th>Tempo (min)</th><th></th></tr></thead><tbody id="tF">${f.data.map(linhaF).join("")}</tbody></table></div><p class="sub">Depois do último círculo, o site não aceita entrega.</p><div class="linha"><button type="button" class="bt leve" id="maisF">+ Círculo</button><button class="bt">Salvar</button><span id="okF" role="status"></span></div></form></div>`; ondeL();
+}
+const ondeL = () => { $("ondeL").innerHTML = `<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${centro.lat},${centro.lon}">Conferir o ponto no mapa</a>`; };
+$("aba-ajustes").addEventListener("click", e => { if (e.target.id === "maisF") $("tF").insertAdjacentHTML("beforeend", linhaF({ ate_km: "", taxa: "", minutos: "" })); e.target.closest("[data-x]")?.closest("tr").remove(); });
+$("aba-ajustes").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (e.target.id === "fCepL") { try { const d = await (await fetch(`https://cep.awesomeapi.com.br/json/${$("cepL").value.replace(/\D/g, "")}`)).json(); if (!+d.lat || !+d.lng) throw 0; centro = { lat: +d.lat, lon: +d.lng }; ondeL(); $("ondeL").insertAdjacentText("beforeend", `. Achei ${d.address || ""}, ${d.district || ""}. Confira e toque em Salvar.`); } catch { $("ondeL").textContent = "Não achei esse CEP no mapa."; } return; }
+  const l = [...$("tF").rows].map(t => Object.fromEntries([...t.querySelectorAll("input")].map(i => [i.dataset.c, valor(i.value)])));
+  if (l.some(x => !(x.ate_km > 0 && x.taxa >= 0 && x.minutos > 0)) || new Set(l.map(x => x.ate_km)).size < l.length) { $("okF").textContent = "Preencha tudo, sem repetir a distância."; return; }
+  await rpc("salvar_faixas", { p: l, p_lat: centro.lat, p_lon: centro.lon }); $("okF").textContent = "Salvo.";
+});
+
+// Pedido no balcão: abre as mesmas telas do cliente aqui dentro
+window.tokenEquipe = async () => (await sb.auth.getSession()).data.session?.access_token;
+window.fechaBalcao = () => { $("balcao").close(); carregar(); };
+$("novo").onclick = () => { $("quadro").src = "index.html?balcao=1"; $("balcao").showModal(); };
+$("fechaB").onclick = window.fechaBalcao;
+
+$("modo").onchange = async () => { const { error } = await sb.from("loja").update({ modo: $("modo").value }).eq("id", 1); if (error) $("erro").textContent = "Não deu para mudar a loja: " + error.message; };
+async function mostrar(logado) {
+  let papel = null, x = null;
+  if (logado) { x = await sb.rpc("meu_papel"); papel = x.data; }
+  if (logado && papel !== "gerente") { await sb.auth.signOut({ scope: "local" }); $("loginErro").textContent = papel === "motoboy" ? "Este login é de motoboy. Entre aqui com o login de gerente." : x.error ? "Sem conexão agora. Tente entrar de novo." : "Este login não tem acesso ao painel. Peça para o gerente liberar."; logado = false; }
+  $("abas").hidden = !logado; $("login").hidden = logado; $("painel").hidden = $("sair").hidden = !logado; aoVivo(logado); if (!logado) { esperando = 0; tocar(); tela?.release?.(); tela = null; return; }
+  pintaSom(); telaAcesa(); carregar(); verCaixa(); abre("pedidos"); const { data } = await sb.from("loja").select("modo").eq("id", 1).maybeSingle(); if (data) $("modo").value = data.modo;
+}
+$("login").onsubmit = async e => { e.preventDefault(); $("loginErro").textContent = "";
+  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("senha").value });
+  if (error) { $("loginErro").textContent = "E-mail ou senha inválidos."; return; } $("senha").value = ""; mostrar(true); };
+$("sair").onclick = async () => { await sb.auth.signOut({ scope: "local" }); ultimo = ""; for (const i of ["cols", "fim", "aba-caixa"]) $(i).innerHTML = ""; mostrar(false); };
+setInterval(() => { carregar(); }, 10000);
+mostrar(!!(await sb.auth.getSession()).data.session);
+</script>
+</body>
+</html>
