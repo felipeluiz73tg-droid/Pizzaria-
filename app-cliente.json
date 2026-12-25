@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Sabor da Casa",
+  "short_name": "Sabor da Casa",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f6f4",
+  "theme_color": "#12432f",
+  "icons": [
+    { "src": "/app-cliente.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app-cliente.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
