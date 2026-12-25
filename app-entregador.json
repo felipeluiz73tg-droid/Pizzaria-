@@ -1,0 +1,15 @@
+{
+  "id": "/entregador.html",
+  "name": "Entregas da pizzaria",
+  "short_name": "Entregas",
+  "lang": "pt-BR",
+  "start_url": "/entregador.html",
+  "scope": "/entregador.html",
+  "display": "standalone",
+  "background_color": "#f4f6f4",
+  "theme_color": "#12432f",
+  "icons": [
+    { "src": "/app-entregador.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app-entregador.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
